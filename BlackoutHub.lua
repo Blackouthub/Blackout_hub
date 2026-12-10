@@ -4,6 +4,8 @@
     Settings reset to defaults on every execution; waypoints are saved per game in workspace/BlackoutHub/.
     Requires executor support for: Drawing (ESP/FOV circle), hookmetamethod (Silent Aim),
     writefile/readfile (saving), setclipboard, mouse1click (Triggerbot).
+    Mobile: the window shrinks to fit the screen and a round "B" button shows/hides the menu.
+    Missing executor functions only disable the feature that needs them.
 ]]
 
 local env = (getgenv and getgenv()) or _G
@@ -1147,6 +1149,14 @@ local C = {
 	dim = Color3.fromRGB(140, 140, 140), acc = Color3.fromRGB(50, 215, 70),
 }
 local UIM = { W = 720, H = 450, HD = 56 }
+do -- shrink the window on small screens (phones) so it never goes off screen
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize
+	if vp and vp.X > 0 and vp.Y > 0 then
+		UIM.W = math.clamp(vp.X - 24, 560, 720)
+		UIM.H = math.clamp(vp.Y - 24, 260, 450)
+	end
+end
 local function corner(o, r) new("UICorner", { CornerRadius = UDim.new(0, r or 6) }, o) end
 
 local gui = new("ScreenGui", {
@@ -1186,6 +1196,7 @@ new("TextLabel", {
 }, topbar)
 
 local function badge(text, xOff, w)
+	if UIM.W < 700 then return end
 	local b = new("TextLabel", {
 		Size = UDim2.fromOffset(w, 22), Position = UDim2.new(1, xOff, 0, (UIM.HD - 22) / 2), BackgroundColor3 = C.card, Text = text,
 		TextColor3 = C.text, Font = Enum.Font.GothamMedium, TextSize = 11,
@@ -1605,7 +1616,7 @@ do
 	local p = addTab("Combat")
 	section(p, "Aimbot")
 	toggle(p, "Aimbot", "aimbot", false)
-	dropdown(p, "Aim Key", "aimMode", { "M2 (Hold)", "M2 (Toggle)", "Always" }, "M2 (Hold)", function() aimToggled = false end, "Hold: lock while M2 is held. Toggle: M2 turns the lock on/off. Always: always on")
+	dropdown(p, "Aim Key", "aimMode", { "M2 (Hold)", "M2 (Toggle)", "Always" }, (UIS.TouchEnabled and not UIS.KeyboardEnabled) and "Always" or "M2 (Hold)", function() aimToggled = false end, "Hold: lock while M2 is held. Toggle: M2 turns the lock on/off. Always: always on")
 	dropdown(p, "Aim At", "aimPart", { "Head", "Torso", "Root", "Closest" }, "Head", nil, "Closest = body part nearest your crosshair")
 	slider(p, "FOV", "aimFov", 10, 500, 120, 1)
 	toggle(p, "Show FOV Circle", "fovCircle", true)
@@ -2282,6 +2293,21 @@ local function setMinimized(v)
 	main.Size = minimized and UDim2.fromOffset(UIM.W, UIM.HD) or UDim2.fromOffset(UIM.W, UIM.H)
 end
 minBtn.MouseButton1Click:Connect(function() setMinimized(not minimized) end)
+
+-- touch devices have no RightShift: add a small draggable button that shows or hides the menu
+if UIS.TouchEnabled then
+	local fab = new("TextButton", {
+		Size = UDim2.fromOffset(44, 44), Position = UDim2.new(0, 12, 0.5, -22), BackgroundColor3 = C.card,
+		Text = "B", TextColor3 = C.text, Font = Enum.Font.GothamBlack, TextSize = 18,
+		Active = true, Draggable = true, ZIndex = 100,
+	}, gui)
+	corner(fab, 22)
+	new("UIStroke", { Color = C.line, Thickness = 1 }, fab)
+	fab.MouseButton1Click:Connect(function()
+		main.Visible = not main.Visible
+		closePopup()
+	end)
+end
 closeBtn.MouseButton1Click:Connect(function()
 	closePopup()
 	if V.hk_menu == false or not K.menu then
