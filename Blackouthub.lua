@@ -3,9 +3,7 @@
 local env = (getgenv and getgenv()) or _G
 if env.BlackoutUnload then pcall(env.BlackoutUnload) end
 
-----------------------------------------------------------------------
--- KEY SYSTEM (Work.ink): the hub only loads after a valid key
-----------------------------------------------------------------------
+
 local function gate(initialMsg)
 	local GET_KEY_LINK = "https://work.ink/3dRG/key-system"
 	local LINK_ID = 0      -- your Work.ink link ID (0 = don't check which link made the key)
