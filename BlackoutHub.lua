@@ -1,25 +1,15 @@
---[[
-    Blackout Hub - universal script hub (Work.ink key required) (Roblox / Xeno)
-    Tabs: Player, Combat, ESP, Visuals, Teleport, Server, Timebomb Duels, Murder Mystery 2, Troll, Scripts, Settings
-    Settings reset to defaults on every execution; waypoints are saved per game in workspace/BlackoutHub/.
-    Requires executor support for: Drawing (ESP/FOV circle), hookmetamethod (Silent Aim),
-    writefile/readfile (saving), setclipboard, mouse1click (Triggerbot).
-    Mobile: the window shrinks to fit the screen and a round "B" button shows/hides the menu.
-    Missing executor functions only disable the feature that needs them.
-]]
+
 
 local env = (getgenv and getgenv()) or _G
 if env.BlackoutUnload then pcall(env.BlackoutUnload) end
 
-----------------------------------------------------------------------
--- KEY SYSTEM (Work.ink): the hub only loads after a valid key
-----------------------------------------------------------------------
+
 local function gate(initialMsg)
 	local GET_KEY_LINK = "https://work.ink/3dRG/key-system"
-	local LINK_ID = 0      -- your Work.ink link ID (0 = don't check which link made the key)
-	local SAVE_KEY = true  -- remember a valid key and re-check it on the next run
-	local TRIAL_SECONDS = 300      -- length of the free trial
-	local TRIAL_COOLDOWN = 86400   -- one trial per 24 hours (stored in workspace/BlackoutHub/trial.txt)
+	local LINK_ID = 0      
+	local SAVE_KEY = true  
+	local TRIAL_SECONDS = 300      
+	local TRIAL_COOLDOWN = 86400   
 	env.BlackoutTrialEnd = nil
 
 	local HttpService = game:GetService("HttpService")
@@ -55,7 +45,7 @@ local function gate(initialMsg)
 		return true, key
 	end
 
-	-- the key window ALWAYS opens first; a previously saved key is only pre-filled
+	
 	local passed = false
 	local savedKey
 	if SAVE_KEY and kfs and isfile(KEY_FILE) then
@@ -232,9 +222,7 @@ bind(workspace:GetPropertyChangedSignal("CurrentCamera"), function()
 	Camera = workspace.CurrentCamera
 end)
 
-----------------------------------------------------------------------
--- CONFIG
-----------------------------------------------------------------------
+
 local FOLDER = "BlackoutHub"
 local WP_FILE = FOLDER .. "/waypoints_" .. tostring(game.PlaceId) .. ".json"
 local hasFS = (writefile and readfile and isfile and makefolder) and true or false
@@ -247,9 +235,7 @@ local firstRun = true
 local V, K = Cfg.v, Cfg.k
 local function save() end
 
-----------------------------------------------------------------------
--- HELPERS
-----------------------------------------------------------------------
+
 local function new(class, props, parent)
 	local o = Instance.new(class)
 	for k, v in pairs(props) do o[k] = v end
@@ -323,9 +309,7 @@ local COLORS = {
 
 local hasDraw = pcall(function() local d = Drawing.new("Line"); d:Remove() end)
 
-----------------------------------------------------------------------
--- FEATURE: TARGETING (aimbot / silent aim / triggerbot)
-----------------------------------------------------------------------
+
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 local function visible(part)
@@ -609,9 +593,7 @@ bind(LP.Idled, function()
 	end
 end)
 
-----------------------------------------------------------------------
--- FEATURE: FLY / VEHICLE FLY
-----------------------------------------------------------------------
+
 local function makeFlyer(getPart, speedKey, plat)
 	-- CFrame: positional movement from a held position (no sag, velocity stays zero).
 	-- Velocity: sets velocity each physics step and cancels gravity.
@@ -727,9 +709,7 @@ local vflyStep, vflyClean, vflyHold = makeFlyer(function()
 	return s and (s.AssemblyRootPart or s) or nil
 end, "vflySpeed", false)
 
-----------------------------------------------------------------------
--- FEATURE: VISUALS (lighting, freecam, spectate, x-ray, fps boost)
-----------------------------------------------------------------------
+
 local L0 = {
 	Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime, GlobalShadows = Lighting.GlobalShadows,
 	Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient,
@@ -857,9 +837,7 @@ local function fpsBoost()
 	end)
 end
 
-----------------------------------------------------------------------
--- FEATURE: ESP (Drawing API, throttled for full servers)
-----------------------------------------------------------------------
+
 local ESP = {}
 local R15 = {
 	{ "Head", "UpperTorso" }, { "UpperTorso", "LowerTorso" },
@@ -1083,9 +1061,7 @@ bind(RunService.RenderStepped, function(dt)
 	espStep()
 end)
 
-----------------------------------------------------------------------
--- FEATURE: TELEPORT / WAYPOINTS / SERVER
-----------------------------------------------------------------------
+
 local WP = {}
 if hasFS and isfile(WP_FILE) then
 	local ok, d = pcall(function() return HttpService:JSONDecode(readfile(WP_FILE)) end)
@@ -1140,9 +1116,7 @@ task.spawn(function()
 	end
 end)
 
-----------------------------------------------------------------------
--- UI
-----------------------------------------------------------------------
+
 local C = {
 	bg = Color3.fromRGB(8, 8, 8), side = Color3.fromRGB(11, 11, 11), card = Color3.fromRGB(17, 17, 17),
 	sel = Color3.fromRGB(27, 27, 27), line = Color3.fromRGB(40, 40, 40), text = Color3.fromRGB(240, 240, 240),
@@ -1345,7 +1319,7 @@ local function addTab(name)
 	return page
 end
 
--- element builders
+
 local Reg, Init, Refresh = {}, {}, {}
 local listening
 
@@ -1574,10 +1548,7 @@ local function idRow(page, label, getter)
 	refresh()
 end
 
-----------------------------------------------------------------------
--- TABS
-----------------------------------------------------------------------
--- PLAYER
+
 do
 	local p = addTab("Player")
 	section(p, "Movement")
@@ -1611,7 +1582,7 @@ do
 	toggle(p, "Anti-AFK", "antiAfk", false)
 end
 
--- COMBAT
+
 do
 	local p = addTab("Combat")
 	section(p, "Aimbot")
@@ -1637,7 +1608,7 @@ do
 	toggle(p, "Visible Check", "visCheck", false)
 end
 
--- ESP
+
 do
 	local p = addTab("ESP")
 	if not hasDraw then notify("Drawing API missing: ESP and FOV circle unavailable") end
@@ -1659,7 +1630,7 @@ do
 	slider(p, "Max Distance", "espMaxDist", 100, 5000, 1500, 50)
 end
 
--- VISUALS
+
 do
 	local p = addTab("Visuals")
 	section(p, "World")
@@ -1694,7 +1665,7 @@ do
 	end)
 end
 
--- TELEPORT
+
 do
 	local p = addTab("Teleport")
 	section(p, "Players")
@@ -1730,7 +1701,7 @@ do
 	end)
 end
 
--- SERVER
+
 do
 	local p = addTab("Server")
 	section(p, "Server")
@@ -1762,7 +1733,7 @@ do
 	idRow(p, "Job ID", function() return tostring(game.JobId) end)
 end
 
--- TIMEBOMB DUELS
+
 do
 	local p = addTab("Timebomb Duels")
 	local TBD = { timerName = nil, remoteName = nil, cachedTimer = nil, lastScan = 0, lastPass = 0 }
@@ -1936,7 +1907,7 @@ do
 	end)
 end
 
--- MURDER MYSTERY 2
+
 do
 	local p = addTab("Murder Mystery 2")
 	local KNIFE_NAME, GUN_NAME, GUN_DROP_NAME = "Knife", "Gun", "GunDrop"
@@ -2178,7 +2149,7 @@ do
 	slider(p, "Stab Delay (seconds)", "mm2StabDelay", 0.1, 2, 0.4, 0.1, nil, "Time between knife swings")
 end
 
--- TROLL
+
 do
 	local p = addTab("Troll")
 	local walkId = 0
@@ -2217,7 +2188,7 @@ do
 	slider(p, "Walk Fling Power", "walkFlingPower", 1000, 100000, 10000, 1000, nil, "Higher = harder hit")
 end
 
--- SCRIPTS
+
 do
 	local p = addTab("Scripts")
 	section(p, "Scripts")
@@ -2237,7 +2208,7 @@ do
 	end)
 end
 
--- SETTINGS
+
 local unload
 do
 	local p = addTab("Settings")
@@ -2262,9 +2233,7 @@ end
 for _, f in ipairs(Init) do pcall(f) end
 for _, f in ipairs(Refresh) do pcall(f) end
 
-----------------------------------------------------------------------
--- WINDOW CONTROLS & INPUT
-----------------------------------------------------------------------
+
 local dragging, dragStart, startPos
 topbar.InputBegan:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
@@ -2355,9 +2324,7 @@ bind(UIS.InputBegan, function(i, gp)
 	end
 end)
 
-----------------------------------------------------------------------
--- UNLOAD
-----------------------------------------------------------------------
+
 unload = function()
 	if unloaded then return end
 	unloaded = true
@@ -2381,7 +2348,7 @@ env.BlackoutUnload = unload
 
 notify(HUB_NAME .. " loaded. Hotkeys: F fly, N noclip, G inf jump")
 
--- free trial: after the time is up the hub unloads and the key window comes back
+
 if trialEndAt then
 	local endAt = trialEndAt
 	notify("Trial active: " .. math.ceil((endAt - os.time()) / 60) .. " minutes")
@@ -2402,6 +2369,6 @@ if trialEndAt then
 end
 end -- runHub
 
--- start: key window first, hub only after a valid key or a trial
+
 local r = gate()
 if r then runHub(type(r) == "number" and r or nil) end
