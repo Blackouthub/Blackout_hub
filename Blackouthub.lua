@@ -1,10 +1,4 @@
---[[
-    Blackout Hub - universal script hub (Work.ink key required) (Roblox / Xeno)
-    Tabs: Player, Combat, ESP, Visuals, Teleport, Server, Timebomb Duels, Murder Mystery 2, Troll, Scripts, Settings
-    Settings reset to defaults on every execution; waypoints are saved per game in workspace/BlackoutHub/.
-    Requires executor support for: Drawing (ESP/FOV circle), hookmetamethod (Silent Aim),
-    writefile/readfile (saving), setclipboard, mouse1click (Triggerbot).
-]]
+----ACTIVE WORKING----
 
 local env = (getgenv and getgenv()) or _G
 if env.BlackoutUnload then pcall(env.BlackoutUnload) end
