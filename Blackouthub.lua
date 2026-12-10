@@ -6,10 +6,10 @@ if env.BlackoutUnload then pcall(env.BlackoutUnload) end
 
 local function gate(initialMsg)
 	local GET_KEY_LINK = "https://work.ink/3dRG/key-system"
-	local LINK_ID = 0      -- your Work.ink link ID (0 = don't check which link made the key)
-	local SAVE_KEY = true  -- remember a valid key and re-check it on the next run
-	local TRIAL_SECONDS = 300      -- length of the free trial
-	local TRIAL_COOLDOWN = 86400   -- one trial per 24 hours (stored in workspace/BlackoutHub/trial.txt)
+	local LINK_ID = 0      
+	local SAVE_KEY = true  
+	local TRIAL_SECONDS = 300      
+	local TRIAL_COOLDOWN = 86400   
 	env.BlackoutTrialEnd = nil
 
 	local HttpService = game:GetService("HttpService")
